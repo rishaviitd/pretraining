@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Base model benchmarks</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1d2330}
+header{background:#1d2330;color:#fff;padding:16px 24px}header h1{margin:0;font-size:20px}
+main{padding:16px 24px}table{border-collapse:collapse;background:#fff;border:1px solid #e3e6ea;border-radius:8px}
+th,td{padding:10px 16px;border-bottom:1px solid #eef0f3;text-align:left;min-width:110px}
+th{background:#fafbfc;font-size:13px}td{position:relative}small{color:#6b7280}
+.bar{position:absolute;left:0;top:0;bottom:0;background:#dbeafe;z-index:0}td>div+*{position:relative}
+td{z-index:1}tr.avg td{font-weight:600;background:#fafbfc}
+p{max-width:760px;color:#4b5563;font-size:14px}
+</style></head><body>
+<header><h1>Base model benchmarks (accuracy %, higher is better)</h1></header>
+<main>
+<p>Zero-shot multiple choice (the model scores each option; highest likelihood wins), except GSM8K, which is 5-shot generation.
+"Random" is the score from guessing.</p>
+<table><tr><th>Task</th><th>Random</th><th>gpt2_medium_355m</th><th>smollm2_360m</th><th>stem320m_v1_step_027000</th></tr>
+<tr><td><b>sciq</b><br><small>School science</small></td><td>25</td><td><div class="bar" style="width:67%"></div>66.9</td><td><div class="bar" style="width:87%"></div>86.6</td><td><div class="bar" style="width:78%"></div>77.9</td></tr>
+<tr><td><b>arc_easy</b><br><small>Grade 3-9 science</small></td><td>25</td><td><div class="bar" style="width:44%"></div>43.6</td><td><div class="bar" style="width:68%"></div>68.2</td><td><div class="bar" style="width:57%"></div>57.2</td></tr>
+<tr><td><b>arc_challenge</b><br><small>Harder science</small></td><td>25</td><td><div class="bar" style="width:25%"></div>25.1</td><td><div class="bar" style="width:38%"></div>37.8</td><td><div class="bar" style="width:29%"></div>29.1</td></tr>
+<tr><td><b>openbookqa</b><br><small>Science facts</small></td><td>25</td><td><div class="bar" style="width:30%"></div>30.0</td><td><div class="bar" style="width:38%"></div>37.8</td><td><div class="bar" style="width:33%"></div>33.4</td></tr>
+<tr><td><b>hellaswag</b><br><small>Common sense</small></td><td>25</td><td><div class="bar" style="width:39%"></div>39.5</td><td><div class="bar" style="width:56%"></div>56.2</td><td><div class="bar" style="width:36%"></div>36.4</td></tr>
+<tr><td><b>piqa</b><br><small>Physical reasoning</small></td><td>50</td><td><div class="bar" style="width:66%"></div>65.7</td><td><div class="bar" style="width:72%"></div>71.9</td><td><div class="bar" style="width:64%"></div>64.1</td></tr>
+<tr><td><b>winogrande</b><br><small>Pronoun reasoning</small></td><td>50</td><td><div class="bar" style="width:53%"></div>53.0</td><td><div class="bar" style="width:59%"></div>58.8</td><td><div class="bar" style="width:52%"></div>51.6</td></tr>
+<tr><td><b>gsm8k</b><br><small>Math word problems (5-shot)</small></td><td>0</td><td><div class="bar" style="width:2%"></div>2.2</td><td><div class="bar" style="width:4%"></div>3.6</td><td><div class="bar" style="width:2%"></div>2.4</td></tr>
+<tr class=avg><td><b>Average</b></td><td></td><td>40.8</td><td>52.6</td><td>44.0</td></tr>
+</table>
+</main></body></html>

@@ -1,0 +1,12 @@
+# data, weights, environment
+data/
+checkpoints/
+.venv/
+
+# regenerable / large
+logs/eval/**/samples_*.jsonl
+ui/index.html
+ui/runs
+__pycache__/
+*.tmp
+.DS_Store

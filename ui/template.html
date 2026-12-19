@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Pretraining data samples</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1d2330}
+header{background:#1d2330;color:#fff;padding:16px 24px}header h1{margin:0;font-size:20px}
+nav{display:flex;gap:8px;padding:12px 24px;background:#fff;border-bottom:1px solid #e3e6ea;position:sticky;top:0}
+nav button{border:1px solid #d0d5dc;background:#fff;padding:7px 14px;border-radius:6px;cursor:pointer;font-size:14px}
+nav button.on{background:#1d2330;color:#fff;border-color:#1d2330}
+main{padding:16px 24px;max-width:1100px}
+.card{background:#fff;border:1px solid #e3e6ea;border-radius:8px;margin-bottom:12px;padding:12px 16px}
+pre{white-space:pre-wrap;word-wrap:break-word;font-size:13px;line-height:1.45;margin:0;max-height:320px;overflow:auto}
+.code pre{font-family:ui-monospace,Menlo,monospace;background:#f6f8fa;padding:8px;border-radius:6px}
+</style></head><body>
+<header><h1>Pretraining data samples</h1></header>
+<nav id="nav"></nav><main id="main"></main>
+<script>
+const DATA=__DATA__, CODE=["Python-Edu","TinyGSM"], nav=document.getElementById("nav"), main=document.getElementById("main");
+const esc=s=>String(s??"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function show(name){
+  [...nav.children].forEach(b=>b.classList.toggle("on",b.textContent===name));
+  const cls=CODE.includes(name)?"card code":"card";
+  main.innerHTML=DATA[name].map(t=>`<div class="${cls}"><pre>${esc(t)}</pre></div>`).join("");
+  scrollTo(0,0);
+}
+Object.keys(DATA).forEach(n=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>show(n);nav.appendChild(b)});
+show(Object.keys(DATA)[0]);
+</script></body></html>

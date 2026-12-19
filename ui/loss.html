@@ -1,0 +1,70 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Training loss</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1d2330}
+header{background:#1d2330;color:#fff;padding:16px 24px;display:flex;gap:16px;align-items:center}
+header h1{margin:0;font-size:20px}select{padding:4px 8px;border-radius:6px}
+main{padding:16px 24px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:#fff;border:1px solid #e3e6ea;border-radius:8px;padding:12px 16px}
+.wide{grid-column:1/3}pre{white-space:pre-wrap;font-size:13px;margin:4px 0 12px}
+h2{font-size:15px;margin:0 0 8px}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.row input{width:64px}textarea{width:100%;box-sizing:border-box;font:14px monospace;padding:8px}
+button{background:#1d2330;color:#fff;border:0;border-radius:6px;padding:8px 18px;cursor:pointer}
+#out{font:14px/1.9 monospace;white-space:pre-wrap;background:#fafbfc;border:1px solid #e3e6ea;border-radius:6px;padding:10px;min-height:40px}
+#out .p{color:#6b7280}#out .t{border-radius:3px;cursor:default}
+#out .eos{background:#1d2330;color:#fff;padding:0 4px;border-radius:3px}
+#tip{font:13px monospace;color:#4b5563;margin-top:8px;white-space:pre}
+</style></head><body>
+<header><h1>Training loss</h1><select id="run"></select><span id="info"></span></header>
+<main>
+<div class="card wide"><h2>Playground</h2>
+<div class="row"><select id="ckpt"></select>
+<label>max tokens <input id="max_tokens" type="number" value="100" min="1" max="1000"></label>
+<label>temperature <input id="temperature" type="number" value="0.7" step="0.1" min="0"></label>
+<label>top-p <input id="top_p" type="number" value="0.9" step="0.05" min="0" max="1"></label>
+<label>repetition penalty <input id="rep_penalty" type="number" value="1.1" step="0.05" min="1"></label></div>
+<textarea id="prompt" rows="3">The capital of France is</textarea>
+<div class="row"><button id="go">Generate</button><span id="meta"></span></div>
+<div id="out"></div><div id="tip">Hover a generated token to see the model's top 5 choices at that step.</div>
+</div>
+<div class="card"><h2>Train loss</h2><canvas id="train"></canvas></div>
+<div class="card"><h2>Validation loss</h2><canvas id="val"></canvas></div>
+<div class="card wide"><h2>Latest samples</h2><div id="samples"></div></div>
+</main>
+<script>
+const RUNS=["stem320m_v1"], sel=document.getElementById("run");
+RUNS.forEach(r=>sel.add(new Option(r,r)));
+let tc,vc;
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function chart(old,id,datasets){old&&old.destroy();return new Chart(document.getElementById(id),{type:"line",data:{datasets},
+  options:{animation:false,parsing:false,elements:{point:{radius:0}},scales:{x:{type:"linear",title:{display:true,text:"step"}},y:{title:{display:true,text:"loss"}}}}});}
+async function load(){
+  const txt=await (await fetch(`runs/${sel.value}/metrics.jsonl?t=${Date.now()}`)).text();
+  const rows=txt.trim().split("\n").map(JSON.parse), tr=rows.filter(r=>"loss" in r), va=rows.filter(r=>"val" in r);
+  const ema=[];let e=null;tr.forEach(r=>{e=e===null?r.loss:0.98*e+0.02*r.loss;ema.push({x:r.step,y:e})});
+  tc=chart(tc,"train",[{label:"loss",data:tr.map(r=>({x:r.step,y:r.loss})),borderColor:"#c5cbd3",borderWidth:1},{label:"smoothed",data:ema,borderColor:"#1d2330",borderWidth:2}]);
+  const colors=["#2563eb","#dc2626","#16a34a","#d97706","#9333ea","#0891b2"];
+  vc=chart(vc,"val",Object.keys(va[0]?.val||{}).map((k,i)=>({label:k,data:va.map(r=>({x:r.step,y:r.val[k]})),borderColor:colors[i%6],borderWidth:2})));
+  const last=tr[tr.length-1]||{}, lv=va[va.length-1];
+  document.getElementById("info").textContent=last.step!==undefined?`step ${last.step}`:"";
+  document.getElementById("samples").innerHTML=lv?`<b>step ${lv.step}</b>`+Object.values(lv.samples).map(s=>`<pre>${esc(s)}</pre>`).join(""):"";
+}
+sel.onchange=load;load();setInterval(load,30000);
+const $=id=>document.getElementById(id);
+fetch("api/checkpoints").then(r=>r.json()).then(l=>{l.forEach(c=>$("ckpt").add(new Option(c,c)));$("ckpt").selectedIndex=l.length-1});
+const shade=p=>`hsl(${Math.round(p*120)},70%,85%)`;
+$("go").onclick=async()=>{
+  $("go").disabled=true;$("meta").textContent="generating…";const t0=performance.now();
+  const body={ckpt:$("ckpt").value,prompt:$("prompt").value};
+  ["max_tokens","temperature","top_p","rep_penalty"].forEach(k=>body[k]=+$(k).value);
+  const r=await (await fetch("api/generate",{method:"POST",body:JSON.stringify(body)})).json();
+  $("go").disabled=false;
+  if(r.error){$("meta").textContent=r.error;return}
+  $("out").innerHTML=`<span class="p">${esc(body.prompt)}</span>`+r.steps.map((s,i)=>s.id===0?`<span class="eos">&lt;EOS&gt;</span>`:
+    `<span class="t" data-i="${i}" style="background:${shade(s.p)}">${esc(s.text)}</span>`).join("");
+  $("out").querySelectorAll(".t").forEach(el=>el.onmouseenter=()=>{const s=r.steps[el.dataset.i];
+    $("tip").textContent=`step ${+el.dataset.i+1}: picked ${JSON.stringify(s.text)} p=${s.p.toFixed(3)}\n`+s.top.map(([t,p])=>`  ${JSON.stringify(t).padEnd(20)} ${p.toFixed(3)}`).join("\n")});
+  $("meta").textContent=`${r.steps.length} tokens | stopped by: ${r.stop==="eos"?"EOS (model chose to end)":"max tokens"} | ${((performance.now()-t0)/1000).toFixed(1)}s | colour = probability (red low, green high)`;
+};
+</script></body></html>

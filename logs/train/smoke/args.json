@@ -1,0 +1,16 @@
+{
+ "run": "smoke",
+ "sources": "fineweb-edu-score4,dclm,wikipedia",
+ "weights": "0.77,0.15,0.08",
+ "steps": 30,
+ "micro": 16,
+ "accum": 8,
+ "seq": 2048,
+ "lr": 0.0003,
+ "warmup": 10,
+ "wd": 0.1,
+ "val_every": 10,
+ "val_batches": 4,
+ "ckpt_every": 1000,
+ "no_compile": false
+}

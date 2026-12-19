@@ -1,0 +1,19 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Base model benchmarks</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1d2330}
+header{background:#1d2330;color:#fff;padding:16px 24px}header h1{margin:0;font-size:20px}
+main{padding:16px 24px}table{border-collapse:collapse;background:#fff;border:1px solid #e3e6ea;border-radius:8px}
+th,td{padding:10px 16px;border-bottom:1px solid #eef0f3;text-align:left;min-width:110px}
+th{background:#fafbfc;font-size:13px}td{position:relative}small{color:#6b7280}
+.bar{position:absolute;left:0;top:0;bottom:0;background:#dbeafe;z-index:0}td>div+*{position:relative}
+td{z-index:1}tr.avg td{font-weight:600;background:#fafbfc}
+p{max-width:760px;color:#4b5563;font-size:14px}
+</style></head><body>
+<header><h1>Base model benchmarks (accuracy %, higher is better)</h1></header>
+<main>
+<p>Zero-shot multiple choice (the model scores each option; highest likelihood wins), except GSM8K, which is 5-shot generation.
+"Random" is the score from guessing.</p>
+<table><tr><th>Task</th><th>Random</th>{{HEAD}}</tr>
+{{ROWS}}
+</table>
+</main></body></html>
