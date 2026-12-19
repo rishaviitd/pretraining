@@ -40,7 +40,8 @@ def tokenize_file(path):
     if out.exists():
         return source, out.name, os.path.getsize(out) // 2, 0.0
     out.parent.mkdir(parents=True, exist_ok=True)
-    tok = Tokenizer.from_file(str(OUT / "tokenizer.json")).compile()
+    tok = Tokenizer.from_file(str(OUT / "tokenizer.json"))
+    tok = tok.compile() if hasattr(tok, "compile") else tok  # tokenizers>=1.0 only
     eos = tok.token_to_id(EOS)
     t0, n = time.time(), 0
     with open(out.with_suffix(".tmp"), "wb") as f:
@@ -56,7 +57,8 @@ if __name__ == "__main__":
     tj = OUT / "tokenizer.json"
     if not tj.exists():
         tj.write_bytes(Path(hf_hub_download("HuggingFaceTB/SmolLM2-1.7B", "tokenizer.json")).read_bytes())
-    tok = Tokenizer.from_file(str(tj)).compile()
+    tok = Tokenizer.from_file(str(tj))
+    tok = tok.compile() if hasattr(tok, "compile") else tok  # tokenizers>=1.0 only
     assert tok.get_vocab_size() < 2**16, "vocab must fit in uint16"
     print(f"vocab={tok.get_vocab_size()} eos_id={tok.token_to_id(EOS)}", flush=True)
     files = sorted((p for p in RAW.rglob("*") if p.suffix in (".parquet", ".zst")), key=lambda p: -p.stat().st_size)

@@ -130,7 +130,8 @@ def main():
         run_dir.mkdir(parents=True, exist_ok=True); ckpt_dir.mkdir(parents=True, exist_ok=True)
         (run_dir / "args.json").write_text(json.dumps(vars(a), indent=1))
         from tokenizers import Tokenizer
-        tok = Tokenizer.from_file(str(TOK / "tokenizer.json")).compile()
+        tok = Tokenizer.from_file(str(TOK / "tokenizer.json"))
+        tok = tok.compile() if hasattr(tok, "compile") else tok  # tokenizers>=1.0 only
 
     cfg = Config(max_seq_len=a.seq, **PRESETS[a.preset])
     raw = Llama(cfg).cuda()

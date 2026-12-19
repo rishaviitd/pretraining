@@ -20,7 +20,13 @@ def rows(folder, col):
     return pq.ParquetFile(f).read_row_group(0, columns=[col]).column(col).to_pylist()[:N]
 
 texts = {d: rows(d, c) for d, c in DOMAINS.items()}
-toks = {n: Tokenizer.from_file(hf_hub_download(r, "tokenizer.json")).compile() for n, r in TOKENIZERS.items()}
+
+
+def compiled(t):  # tokenizers>=1.0 needs .compile() before encoding
+    return t.compile() if hasattr(t, "compile") else t
+
+
+toks = {n: compiled(Tokenizer.from_file(hf_hub_download(r, "tokenizer.json"))) for n, r in TOKENIZERS.items()}
 print("domain".ljust(20) + "".join(f"{n:>16s}" for n in toks))
 for d, t in texts.items():
     chars = sum(map(len, t))

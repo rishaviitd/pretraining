@@ -12,7 +12,8 @@ sys.path.insert(0, str(ROOT / "scripts/train"))
 from model import Config, Llama
 
 CKPT = ROOT / "checkpoints"
-tok = Tokenizer.from_file(str(ROOT / "data/tokenized/tokenizer.json")).compile()
+tok = Tokenizer.from_file(str(ROOT / "data/tokenized/tokenizer.json"))
+tok = tok.compile() if hasattr(tok, "compile") else tok  # tokenizers>=1.0 only
 lock, cache = threading.Lock(), {}
 
 
